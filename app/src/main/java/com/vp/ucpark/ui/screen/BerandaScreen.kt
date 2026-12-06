@@ -33,6 +33,7 @@ fun BerandaScreen(
     area: ParkingArea,
     userName: String = "Dave Bryan",
     onSeeAll: () -> Unit,
+    onSeeReports: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val updated = rememberUpdatedText(area.lastUpdated)
@@ -81,7 +82,47 @@ fun BerandaScreen(
 
         LocationRow(area, onClick = onSeeAll)
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(16.dp))
+
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = ParkColors.White,
+            border = BorderStroke(1.dp, ParkColors.Border),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Text(
+                    "Report bersama",
+                    color = ParkColors.Navy,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Lihat kendala atau bagikan report Anda.",
+                    color = ParkColors.Muted,
+                    fontSize = 13.sp
+                )
+                Spacer(Modifier.height(14.dp))
+                Button(
+                    onClick = onSeeReports,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ParkColors.Blue)
+                ) {
+                    Text(
+                        "Lihat semua report",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
         Surface(shape = RoundedCornerShape(16.dp), color = ParkColors.Mint, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text("Pantau saja, tanpa booking.", color = ParkColors.Navy, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -182,4 +223,3 @@ private fun LocationRow(area: ParkingArea, onClick: () -> Unit) {
         }
     }
 }
-

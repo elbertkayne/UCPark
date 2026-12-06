@@ -5,6 +5,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -15,12 +17,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.vp.ucpark.data.ParkingRepository
 import com.vp.ucpark.ui.screen.AreaScreen
+import com.vp.ucpark.ui.screen.CreateReportScreen
 import com.vp.ucpark.ui.screen.DirectionScreen
 import com.vp.ucpark.ui.screen.EditProfileScreen
-import com.vp.ucpark.ui.screen.HomeScreen
 import com.vp.ucpark.ui.screen.LoginScreen
+import com.vp.ucpark.ui.screen.ParkingReport
 import com.vp.ucpark.ui.screen.ProfileScreen
 import com.vp.ucpark.ui.screen.RegisterScreen
+import com.vp.ucpark.ui.screen.ReportListScreen
 import com.vp.ucpark.ui.screens.BerandaScreen
 import com.vp.ucpark.ui.widgets.BottomNavBar
 import com.vp.ucpark.viewmodel.AuthViewModel
@@ -33,6 +37,33 @@ fun AppNavHost() {
     val authViewModel: AuthViewModel = viewModel()
     val area by ParkingRepository.area.collectAsState()
 
+    val reportList = remember {
+        mutableStateListOf(
+            ParkingReport(
+                author = "Anda · Dave Bryan",
+                timeAgo = "Baru saja",
+                title = "Status slot belum sesuai",
+                description = "Slot B-12 di Lapangan Basket sudah terisi, tetapi masih ditandai kosong di aplikasi.",
+                status = "Menunggu",
+                isMine = true
+            ),
+            ParkingReport(
+                author = "Nadia Putri",
+                timeAgo = "20 menit lalu",
+                title = "Lampu area parkir mati",
+                description = "Lampu di sisi timur Lapangan Basket mati sejak sore. Area parkir jadi kurang terang.",
+                status = "Diproses"
+            ),
+            ParkingReport(
+                author = "Kevin Wijaya",
+                timeAgo = "1 jam lalu",
+                title = "Marka slot mulai pudar",
+                description = "Garis pembatas slot B-08 dan B-09 di Lapangan Basket kurang terlihat. Mohon diperjelas.",
+                status = "Selesai"
+            )
+        )
+    }
+
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -40,14 +71,22 @@ fun AppNavHost() {
         Routes.HOME,
         Routes.AREA,
         Routes.DIRECTION,
-        Routes.PROFILE
+        Routes.PROFILE,
+        "report_list",
+        "create_report"
     )
+
+    val activeNavRoute = when (currentRoute) {
+        "report_list" -> Routes.HOME
+        "create_report" -> Routes.PROFILE
+        else -> currentRoute
+    }
 
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
                 BottomNavBar(
-                    currentRoute = currentRoute,
+                    currentRoute = activeNavRoute,
                     onItemClick = { route -> navigateTab(navController, route) }
                 )
             }
@@ -86,15 +125,42 @@ fun AppNavHost() {
                 )
             }
 
-            // Halaman Utama: Beranda ("Parkir tanpa putar-putar.")
             composable(Routes.HOME) {
                 BerandaScreen(
                     area = area,
-                    onSeeAll = { navigateTab(navController, Routes.AREA) }
+                    onSeeAll = { navigateTab(navController, Routes.AREA) },
+                    onSeeReports = { navController.navigate("report_list") }
                 )
             }
 
-            // Halaman Area Parkir: Klik "Lihat denah lengkap" atau Sektor akan membuka denah
+            composable("report_list") {
+                ReportListScreen(
+                    reports = reportList,
+                    onBack = { navController.popBackStack() },
+                    onCreateReport = { navController.navigate("create_report") }
+                )
+            }
+
+            composable("create_report") {
+                CreateReportScreen(
+                    onBack = { navController.popBackStack() },
+                    onSubmit = { title, description ->
+                        reportList.add(
+                            0,
+                            ParkingReport(
+                                author = "Anda · Dave Bryan",
+                                timeAgo = "Baru saja",
+                                title = title,
+                                description = description,
+                                status = "Menunggu",
+                                isMine = true
+                            )
+                        )
+                        navController.popBackStack()
+                    }
+                )
+            }
+
             composable(Routes.AREA) {
                 AreaScreen(
                     area = area,
@@ -103,15 +169,6 @@ fun AppNavHost() {
                 )
             }
 
-            // Halaman Denah Slot Merah/Hijau (dari HomeScreen.kt)
-            composable("denah_slot") {
-                HomeScreen(
-                    viewModel = parkingViewModel,
-                    onOpenArea = { navController.popBackStack() }
-                )
-            }
-
-            // Halaman Petunjuk Arah Google Maps
             composable(Routes.DIRECTION) {
                 DirectionScreen(
                     viewModel = parkingViewModel,
