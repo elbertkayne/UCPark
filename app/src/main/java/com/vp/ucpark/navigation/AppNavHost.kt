@@ -3,6 +3,7 @@ package com.vp.ucpark.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -12,13 +13,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.vp.ucpark.data.ParkingRepository
 import com.vp.ucpark.ui.screen.AreaScreen
 import com.vp.ucpark.ui.screen.DirectionScreen
 import com.vp.ucpark.ui.screen.EditProfileScreen
-import com.vp.ucpark.ui.screen.HomeScreen
 import com.vp.ucpark.ui.screen.LoginScreen
 import com.vp.ucpark.ui.screen.ProfileScreen
 import com.vp.ucpark.ui.screen.RegisterScreen
+import com.vp.ucpark.ui.screens.BerandaScreen
 import com.vp.ucpark.ui.widgets.BottomNavBar
 import com.vp.ucpark.viewmodel.AuthViewModel
 import com.vp.ucpark.viewmodel.ParkingViewModel
@@ -28,6 +30,7 @@ fun AppNavHost() {
     val navController = rememberNavController()
     val parkingViewModel: ParkingViewModel = viewModel()
     val authViewModel: AuthViewModel = viewModel()
+    val area by ParkingRepository.area.collectAsState()
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -83,17 +86,17 @@ fun AppNavHost() {
             }
 
             composable(Routes.HOME) {
-                HomeScreen(
-                    viewModel = parkingViewModel,
-                    onOpenArea = { navigateTab(navController, Routes.AREA) }
+                BerandaScreen(
+                    area = area,
+                    onSeeAll = { navigateTab(navController, Routes.AREA) }
                 )
             }
 
             composable(Routes.AREA) {
                 AreaScreen(
-                    viewModel = parkingViewModel,
-                    onBack = { navController.popBackStack() },
-                    onOpenDirection = { navigateTab(navController, Routes.DIRECTION) }
+                    area = area,
+                    onOpenMap = { navigateTab(navController, Routes.DIRECTION) },
+                    onOpenSector = { navigateTab(navController, Routes.DIRECTION) }
                 )
             }
 

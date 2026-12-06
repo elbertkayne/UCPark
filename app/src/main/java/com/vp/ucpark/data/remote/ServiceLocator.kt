@@ -10,16 +10,18 @@ object ServiceLocator {
     private const val BASE_URL = "http://10.0.2.2:3000/"
     private const val USE_DUMMY_DATA = true
 
-    private val okHttpClient by lazy {
+    private val okHttpClient: OkHttpClient by lazy {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+
         OkHttpClient.Builder()
             .addInterceptor(APIKeyInterceptor("ISI_API_KEY"))
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            })
+            .addInterceptor(loggingInterceptor)
             .build()
     }
 
-    private val retrofit by lazy {
+    private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
@@ -27,7 +29,9 @@ object ServiceLocator {
             .build()
     }
 
-    val parkingApi: ParkingAPI by lazy { retrofit.create(ParkingAPI::class.java) }
+    val parkingApi: ParkingAPI by lazy {
+        retrofit.create(ParkingAPI::class.java)
+    }
 
     val parkingRepository: ParkingRepository by lazy {
         ParkingRepository(parkingApi, USE_DUMMY_DATA)

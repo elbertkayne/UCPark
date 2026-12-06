@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import com.vp.ucpark.data.ParkingRepository
 import com.vp.ucpark.ui.theme.UCParkTheme
 import androidx.compose.runtime.collectAsState
+import com.vp.ucpark.ui.screen.AreaScreen
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
