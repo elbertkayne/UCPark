@@ -17,6 +17,7 @@ import com.vp.ucpark.data.ParkingRepository
 import com.vp.ucpark.ui.screen.AreaScreen
 import com.vp.ucpark.ui.screen.DirectionScreen
 import com.vp.ucpark.ui.screen.EditProfileScreen
+import com.vp.ucpark.ui.screen.HomeScreen
 import com.vp.ucpark.ui.screen.LoginScreen
 import com.vp.ucpark.ui.screen.ProfileScreen
 import com.vp.ucpark.ui.screen.RegisterScreen
@@ -85,6 +86,7 @@ fun AppNavHost() {
                 )
             }
 
+            // Halaman Utama: Beranda ("Parkir tanpa putar-putar.")
             composable(Routes.HOME) {
                 BerandaScreen(
                     area = area,
@@ -92,6 +94,7 @@ fun AppNavHost() {
                 )
             }
 
+            // Halaman Area Parkir: Klik "Lihat denah lengkap" atau Sektor akan membuka denah
             composable(Routes.AREA) {
                 AreaScreen(
                     area = area,
@@ -100,6 +103,15 @@ fun AppNavHost() {
                 )
             }
 
+            // Halaman Denah Slot Merah/Hijau (dari HomeScreen.kt)
+            composable("denah_slot") {
+                HomeScreen(
+                    viewModel = parkingViewModel,
+                    onOpenArea = { navController.popBackStack() }
+                )
+            }
+
+            // Halaman Petunjuk Arah Google Maps
             composable(Routes.DIRECTION) {
                 DirectionScreen(
                     viewModel = parkingViewModel,

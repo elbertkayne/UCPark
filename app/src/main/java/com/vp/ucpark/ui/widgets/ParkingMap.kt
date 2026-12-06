@@ -17,6 +17,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import com.vp.ucpark.data.ParkingArea
+import com.vp.ucpark.ui.components.Chip
+import com.vp.ucpark.ui.theme.ParkColors
+import com.vp.ucpark.ui.theme.ScreenBg
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.Icon
@@ -41,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import com.vp.ucpark.model.ParkingLayout
 import com.vp.ucpark.model.ParkingSlot
 import com.vp.ucpark.ui.theme.RoadColor
+import com.vp.ucpark.ui.theme.ScreenBg
 import com.vp.ucpark.ui.theme.SlotBorder
 import com.vp.ucpark.ui.theme.SlotRed
 import com.vp.ucpark.ui.theme.TextDark
@@ -327,5 +343,130 @@ private fun EntranceRow() {
             Spacer(Modifier.width(6.dp))
             Text("Utomo Chargeplus", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextDark)
         }
+    }
+}
+
+@Composable
+fun DenahSlotView(
+    area: ParkingArea,
+    slots: List<ParkingSlot>,
+    onBack: () -> Unit,
+    onOpenDirection: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ScreenBg)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali", tint = UcBlue)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text("UC PARKIRAN / DENAH SLOT", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = UcBlue)
+        }
+
+        Spacer(Modifier.height(6.dp))
+        Text("Lapangan Basket", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = ParkColors.Navy)
+        Spacer(Modifier.height(14.dp))
+
+        Surface(shape = RoundedCornerShape(20.dp), color = UcBlue, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${area.available}", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(4.dp))
+                    Text("kosong", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                    Spacer(Modifier.width(14.dp))
+                    Box(Modifier.width(1.dp).height(24.dp).background(Color.White.copy(alpha = 0.3f)))
+                    Spacer(Modifier.width(14.dp))
+                    Text("${area.occupied}", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(4.dp))
+                    Text("terisi", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                }
+                Chip("${area.total} SLOT")
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("VISUALISASI PARKIR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ParkColors.Muted)
+            Text("Geser ⇄", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = UcBlue)
+        }
+        Spacer(Modifier.height(8.dp))
+
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = Color(0xFFF4F7FA),
+            border = BorderStroke(1.dp, ParkColors.Border),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(420.dp)
+                    .verticalScroll(rememberScrollState())
+                    .horizontalScroll(rememberScrollState())
+            ) {
+                ParkingMap(slots = slots)
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(Color.White).border(1.dp, SlotBorder, RoundedCornerShape(3.dp)))
+                Spacer(Modifier.width(6.dp))
+                Text("Kosong", fontSize = 12.sp, color = TextDark)
+                Spacer(Modifier.width(16.dp))
+                Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(SlotRed))
+                Spacer(Modifier.width(6.dp))
+                Text("Terisi", fontSize = 12.sp, color = TextDark)
+            }
+            Text("Denah dari contoh riset", fontSize = 11.sp, color = ParkColors.Muted)
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Surface(shape = RoundedCornerShape(14.dp), color = UcMint, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp)) {
+                Text("Denah ${area.total} • sistem ${area.total} slot.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextDark)
+                Text("Selisih 30 slot perlu validasi lokasi.", fontSize = 11.sp, color = ParkColors.Muted)
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Button(
+            onClick = onOpenDirection,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = UcBlue)
+        ) {
+            Icon(Icons.Outlined.Directions, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Lihat arah ke area", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
     }
 }
